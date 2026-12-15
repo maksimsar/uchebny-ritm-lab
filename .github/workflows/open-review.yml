@@ -1,0 +1,52 @@
+name: Открыть учебный PR
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Учебная задача
+        type: choice
+        required: true
+        options: [year, advent]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  open:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TASK: ${{ inputs.task }}
+    steps:
+      - name: Открыть PR на проверку
+        shell: bash
+        run: |
+          case "$TASK" in
+            year)
+              branch=codex/year-summary
+              title='Добавляю итоги года'
+              issue=1
+              ;;
+            advent)
+              branch=codex/advent-calendar
+              title='Добавляю адвент-календарь'
+              issue=2
+              ;;
+            *) exit 2 ;;
+          esac
+
+          existing=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh pr view "$existing" --repo "$GITHUB_REPOSITORY" --json url --jq .url
+            exit 0
+          fi
+
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pulls" \
+            -f "title=$title" -f "head=$branch" -f 'base=main' \
+            -f "body=Беру задачу #$issue. Проверяю старые сценарии и новые правила, затем разбираю падения тестов перед слиянием.
+
+          Closes #$issue." --jq .html_url

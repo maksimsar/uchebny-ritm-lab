@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f3">
+  <title>Учебный ритм — прогресс ребёнка</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./"><span class="mark" aria-hidden="true"></span>Учебный ритм</a>
+      <span class="demo">Демонстрационные данные</span>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Учебный прогресс</h1>
+      <div class="child-switcher">
+        <label for="child">Ребёнок</label>
+        <select id="child"></select>
+      </div>
+    </div>
+    <section class="summary" aria-label="Сводка за всё время">
+      <div>
+        <div class="profile"><span class="avatar" id="avatar" aria-hidden="true"></span><span id="profile"></span></div>
+        <h2>За всё время</h2>
+      </div>
+      <dl class="stats">
+        <div><dt>Выполнено</dt><dd data-testid="all-completed" id="all-completed"></dd></div>
+        <div><dt>Средний балл</dt><dd id="all-average"></dd></div>
+      </dl>
+    </section>
+    <section class="panel subjects" aria-labelledby="subjects-title">
+      <h2 id="subjects-title">По предметам</h2>
+      <div id="subjects"></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -47,3 +47,12 @@ progress::-webkit-progress-value { background: var(--accent); }
   main { padding-top: 22px; }
   .intro, .summary { align-items: flex-start; flex-direction: column; gap: 13px; }
 }
+.section-top { display: flex; justify-content: space-between; gap: 16px; }
+.year { background: #edf2e8; }
+.year-stats { flex-wrap: wrap; gap: 12px 28px; }
+.year-stats dt { color: var(--muted); }
+.year-stats .best-subject { margin-top: 3px; font-size: 1.15rem; letter-spacing: -.025em; }
+#year-filter { min-width: 90px; }
+@media (max-width: 420px) {
+  .year-stats { column-gap: 16px; }
+}

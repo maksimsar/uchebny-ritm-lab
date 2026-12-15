@@ -33,6 +33,20 @@
         <div><dt>Средний балл</dt><dd id="all-average"></dd></div>
       </dl>
     </section>
+    <section class="panel year" aria-labelledby="year-title">
+      <div class="section-top">
+        <h2 id="year-title">Итоги года</h2>
+        <div class="child-switcher">
+          <label for="year-filter">Год</label>
+          <select id="year-filter"></select>
+        </div>
+      </div>
+      <dl class="stats year-stats">
+        <div><dt>Выполнено</dt><dd id="year-completed" data-testid="year-completed"></dd></div>
+        <div><dt>Средний балл</dt><dd id="year-average"></dd></div>
+        <div><dt>Лучший предмет</dt><dd class="best-subject" id="year-subject"></dd></div>
+      </dl>
+    </section>
     <section class="panel subjects" aria-labelledby="subjects-title">
       <h2 id="subjects-title">По предметам</h2>
       <div id="subjects"></div>

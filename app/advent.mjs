@@ -36,7 +36,7 @@ function moscowDate(date) {
 export function adventLimit(date) {
   const moscow = moscowDate(date);
   const day = moscow.getUTCDate();
-  return moscow.getUTCMonth() === 11 && day <= 24 ? Math.min(24, day + 1) : 0;
+  return moscow.getUTCMonth() === 11 && day <= 24 ? day : 0;
 }
 
 function calendarKey(childId, date) {
@@ -67,6 +67,6 @@ export function openAdventDay(state, childId, day, date) {
   if (!Number.isInteger(day) || day < 1 || day > adventLimit(date)) return false;
   const key = calendarKey(childId, date);
   const opened = adventDays(state, childId, date);
-  state.opened[key] = [...opened, day];
+  if (!opened.includes(day)) state.opened[key] = [...opened, day];
   return true;
 }

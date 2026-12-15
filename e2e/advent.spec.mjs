@@ -29,3 +29,21 @@ test('E2E-ADV-02: в календаре заблокировано завтра�
   await expect(calendar.getByRole('button', { name: 'День 15', exact: true })).toBeEnabled();
   await expect(calendar.getByRole('button', { name: 'День 16', exact: true })).toBeDisabled();
 });
+
+test('E2E-ADV-03: при отказе записи день остаётся закрытым', async ({ page }) => {
+  await page.addInitScript(() => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'study-rhythm') throw new DOMException('Тестовый отказ записи', 'QuotaExceededError');
+      return set.call(this, key, value);
+    };
+  });
+
+  await page.goto('/');
+  const calendar = page.getByRole('region', { name: 'Адвент-календарь' });
+  const firstDay = calendar.getByRole('button', { name: 'День 1', exact: true });
+  await firstDay.click();
+  await expect(calendar.getByText('Не получилось сохранить открытый день.')).toBeVisible();
+  await expect(calendar.getByTestId('advent-count')).toHaveText('Открыто 0 из 24');
+  await expect(firstDay).toHaveAttribute('aria-pressed', 'false');
+});

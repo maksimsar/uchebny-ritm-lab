@@ -50,14 +50,21 @@ function currentState() {
   }
 }
 
-const state = currentState();
+let state = currentState();
 const calendar = document.querySelector('#advent-days');
 const idea = document.querySelector('#advent-idea');
 
-function remember() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+async function updateState(change) {
+  function write() {
+    const next = readAdventState(localStorage.getItem(STORAGE_KEY));
+    if (!change(next)) return false;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    state = next;
     return true;
+  }
+
+  try {
+    return navigator.locks ? await navigator.locks.request(STORAGE_KEY, write) : write();
   } catch {
     return false;
   }
@@ -83,23 +90,35 @@ function renderCalendar() {
   });
 }
 
-calendar.addEventListener('click', (event) => {
+calendar.addEventListener('click', async (event) => {
   const button = event.target.closest('button');
   if (!button) return;
   const day = Number(button.dataset.day);
-  if (!openAdventDay(state, select.value, day, new Date())) return;
-  const saved = remember();
+  const childId = select.value;
+  const saved = await updateState((next) => openAdventDay(next, childId, day, new Date()));
+  if (select.value !== childId) return;
   renderCalendar();
   calendar.querySelector(`[data-day="${day}"]`)?.focus();
   idea.textContent = saved ? ideas[day - 1] : 'Не получилось сохранить открытый день.';
 });
 
 select.value = state.childId;
-select.addEventListener('change', () => {
-  state.childId = select.value;
-  remember();
+select.addEventListener('change', async () => {
+  const childId = select.value;
   idea.textContent = '';
-  render();
+  await updateState((next) => {
+    next.childId = childId;
+    return true;
+  });
+  if (select.value === childId) {
+    render();
+    renderCalendar();
+  }
+});
+
+window.addEventListener('storage', (event) => {
+  if (event.key !== STORAGE_KEY) return;
+  state = readAdventState(event.newValue);
   renderCalendar();
 });
 render();

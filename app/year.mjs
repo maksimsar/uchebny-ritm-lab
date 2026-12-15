@@ -1,7 +1,7 @@
 import { overview } from './model.mjs';
 
 export const demoYear = 2026;
-const moscowOffset = 0;
+const moscowOffset = 3 * 60 * 60 * 1000;
 
 export function yearReport(events, childId, year) {
   const start = Date.UTC(year, 0, 1) - moscowOffset;

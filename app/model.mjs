@@ -14,8 +14,8 @@ export function parseSelection(raw) {
 }
 
 function average(rows) {
-  if (!rows.length) return 0;
-  return Math.floor(rows.reduce((sum, row) => sum + row.score, 0) / rows.length);
+  if (!rows.length) return null;
+  return Math.round(rows.reduce((sum, row) => sum + row.score, 0) / rows.length);
 }
 
 export function overview(events, childId) {

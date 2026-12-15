@@ -1,5 +1,6 @@
 import { children, events } from './data.mjs';
-import { overview, parseSelection, STORAGE_KEY } from './model.mjs';
+import { overview, STORAGE_KEY } from './model.mjs';
+import { adventDays, adventLimit, ideas, openAdventDay, readAdventState } from './advent.mjs';
 import { demoYear, yearReport } from './year.mjs';
 
 const select = document.querySelector('#child');
@@ -41,12 +42,65 @@ function render() {
   }
 }
 
-select.value = parseSelection(localStorage.getItem(STORAGE_KEY));
-select.addEventListener('change', () => {
+function currentState() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, childId: select.value }));
-  } finally {
-    render();
+    return readAdventState(localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return readAdventState(null);
   }
+}
+
+const state = currentState();
+const calendar = document.querySelector('#advent-days');
+const idea = document.querySelector('#advent-idea');
+
+function remember() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function renderCalendar() {
+  const date = new Date();
+  const limit = adventLimit(date);
+  document.querySelector('#advent-child').textContent = children.find(({ id }) => id === select.value).name;
+  const opened = adventDays(state, select.value, date);
+  document.querySelector('#advent-count').textContent = `Открыто ${opened.length} из 24`;
+  calendar.replaceChildren();
+  ideas.forEach((_, index) => {
+    const day = index + 1;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.day = day;
+    button.textContent = day;
+    button.disabled = day > limit;
+    button.setAttribute('aria-label', `День ${day}`);
+    button.setAttribute('aria-pressed', String(opened.includes(day)));
+    calendar.append(button);
+  });
+}
+
+calendar.addEventListener('click', (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const day = Number(button.dataset.day);
+  if (!openAdventDay(state, select.value, day, new Date())) return;
+  const saved = remember();
+  renderCalendar();
+  calendar.querySelector(`[data-day="${day}"]`)?.focus();
+  idea.textContent = saved ? ideas[day - 1] : 'Не получилось сохранить открытый день.';
+});
+
+select.value = state.childId;
+select.addEventListener('change', () => {
+  state.childId = select.value;
+  remember();
+  idea.textContent = '';
+  render();
+  renderCalendar();
 });
 render();
+renderCalendar();

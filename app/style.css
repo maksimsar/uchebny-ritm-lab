@@ -56,3 +56,14 @@ progress::-webkit-progress-value { background: var(--accent); }
 @media (max-width: 420px) {
   .year-stats { column-gap: 16px; }
 }
+.advent { background: #fff9ee; }
+.advent .section-top h2 { margin-bottom: 0; }
+.advent-note, #advent-count { color: #67553e; font-size: .88rem; }
+.advent-days { display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; margin-block: 15px 11px; }
+.advent-days button { min-height: 44px; border: 1px solid #d6bd93; border-radius: 8px; background: #fffdf6; color: #493514; font-weight: 700; }
+.advent-days button[aria-pressed="true"] { border-color: #286347; background: #e4f0e2; color: #173c2c; }
+.advent-days button:disabled { background: #f0ede6; border-color: #e5ddd0; color: #706858; cursor: default; }
+#advent-idea:not(:empty) { padding: 10px 12px; background: #fff; border-radius: 8px; }
+@media (max-width: 550px) {
+  .advent-days { grid-template-columns: repeat(6, 1fr); }
+}

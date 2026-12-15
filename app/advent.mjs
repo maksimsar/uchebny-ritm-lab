@@ -40,7 +40,7 @@ export function adventLimit(date) {
 }
 
 function calendarKey(childId, date) {
-  return String(moscowDate(date).getUTCFullYear());
+  return `${childId}:${moscowDate(date).getUTCFullYear()}`;
 }
 
 export function readAdventState(raw) {

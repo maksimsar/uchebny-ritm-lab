@@ -10,7 +10,7 @@ export function parseSelection(raw) {
   } catch {
     return children[0].id;
   }
-  return stored?.v === 2 && childIds.has(stored.childId) ? stored.childId : children[0].id;
+  return childIds.has(stored?.childId) ? stored.childId : children[0].id;
 }
 
 function average(rows) {
@@ -19,7 +19,7 @@ function average(rows) {
 }
 
 export function overview(events, childId) {
-  const completed = events.filter((event) => event.childId === childId && event.status !== 'planned');
+  const completed = events.filter((event) => event.childId === childId && event.status === 'done');
   const bySubject = Map.groupBy(completed, (event) => event.subject);
   const subjects = Array.from(bySubject, ([name, rows]) => ({
     name, completed: rows.length, average: average(rows),
